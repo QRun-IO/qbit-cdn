@@ -42,6 +42,7 @@ public final class CdnHomeView
    private static final String LIST  = "display:grid;grid-template-columns:minmax(8rem,auto) 1fr;gap:.25rem .75rem;margin:0 0 .75rem;font-size:.9rem;";
    private static final String ITEMS = "margin:0 0 .75rem;padding-left:1.25rem;font-size:.9rem;";
    private static final String MUTED = "opacity:.75;";
+   private static final String LINK  = "color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:.2em;";
 
 
 
@@ -161,8 +162,8 @@ public final class CdnHomeView
          for(QRecord row : data.recentPurges())
          {
             Instant created = ValueUtils.getValueAsInstant(row.getValue("createDate"));
-            html.append("<li><a href=\"").append(esc(appPath + "/" + CdnTables.PURGE_REQUEST + "/" + row.getValue("id"))).append("\">#")
-               .append(esc(String.valueOf(row.getValue("id")))).append("</a> ").append(esc(row.getValueString("status")))
+            html.append("<li>").append(anchor(appPath + "/" + CdnTables.PURGE_REQUEST + "/" + row.getValue("id"), "#" + row.getValue("id")))
+               .append(" ").append(esc(row.getValueString("status")))
                .append(data.isConnected() ? "" : " - recorded only (not sent)")
                .append(created == null ? "" : ", " + WHEN.format(created)).append("</li>");
          }
@@ -227,7 +228,7 @@ public final class CdnHomeView
             case DEFAULT -> "Using defaults";
             case OPTIONAL -> "Optional";
          };
-         html.append("<li style=\"margin:0 0 .75rem;\"><strong><a href=\"").append(esc(appPath + "/" + item.tableName())).append("\">").append(esc(item.label())).append("</a></strong> ")
+         html.append("<li style=\"margin:0 0 .75rem;\"><strong>").append(anchor(appPath + "/" + item.tableName(), item.label())).append("</strong> ")
             .append("<span style=\"white-space:nowrap;\"><span aria-hidden=\"true\" style=\"width:.55rem;height:.55rem;border-radius:50%;background:").append(color)
             .append(";display:inline-block;\"></span> ").append(esc(label)).append("</span><div>").append(esc(item.detail())).append("</div>");
          if(item.nextStep() != null)
@@ -359,7 +360,18 @@ public final class CdnHomeView
     *******************************************************************************/
    private static void link(StringBuilder html, String appPath, String table, String label)
    {
-      html.append("<p><a href=\"").append(esc(appPath + "/" + table)).append("\">").append(esc(label)).append("</a></p>");
+      html.append("<p>").append(anchor(appPath + "/" + table, label)).append(" &rarr;</p>");
+   }
+
+
+
+   /*******************************************************************************
+    ** A visibly styled link: it inherits the theme text color (so it reads in both
+    ** light and dark), is bold and underlined, so it cannot be mistaken for plain text.
+    *******************************************************************************/
+   static String anchor(String href, String text)
+   {
+      return ("<a href=\"" + esc(href) + "\" style=\"" + LINK + "\">" + esc(text) + "</a>");
    }
 
 

@@ -97,11 +97,11 @@ public final class CdnProviderProcesses
    public static List<QProcessMetaData> processes(CdnQBitConfig config)
    {
       List<QProcessMetaData> processes = new ArrayList<>();
-      processes.add(CdnProcesses.permission(CdnProcesses.etl(TEST_CONNECTION, "Test Connection", CdnTables.PROVIDER, OperationsTransform.class,
+      processes.add(CdnProcesses.permission(CdnProcesses.etl(TEST_CONNECTION, "Test connection", CdnTables.PROVIDER, OperationsTransform.class,
          TestConnectionLoad.class, "This is a preview of the CDN providers whose connection will be tested."), CdnPermissions.ADMIN));
-      processes.add(CdnProcesses.permission(CdnProcesses.etl(IMPORT_EDGE_STATS, "Import Edge Stats", CdnTables.PROVIDER, OperationsTransform.class,
+      processes.add(CdnProcesses.permission(CdnProcesses.etl(IMPORT_EDGE_STATS, "Import edge stats", CdnTables.PROVIDER, OperationsTransform.class,
          ImportStatsLoad.class, "This is a preview of the CDN providers whose last " + IMPORT_DAYS + " days of edge statistics will be imported."), CdnPermissions.ADMIN));
-      processes.add(CdnProcesses.permission(CdnProcesses.etl(CHECK_DRIFT, "Check Config Drift", CdnTables.PROVIDER, OperationsTransform.class,
+      processes.add(CdnProcesses.permission(CdnProcesses.etl(CHECK_DRIFT, "Check config drift", CdnTables.PROVIDER, OperationsTransform.class,
          CheckDriftLoad.class, "This is a preview of the CDN providers whose edge config will be compared with the expected config."), CdnPermissions.ADMIN));
       processes.add(CdnProcesses.permission(scheduled(config, SCHEDULED_STATS, "Import CDN Edge Stats", ScheduledStatsStep.class, "0 15 2 * * ?"), CdnPermissions.ADMIN));
       processes.add(CdnProcesses.permission(scheduled(config, SCHEDULED_DRIFT, "Check CDN Config Drift", ScheduledDriftStep.class, "0 30 2 * * ?"), CdnPermissions.ADMIN));
