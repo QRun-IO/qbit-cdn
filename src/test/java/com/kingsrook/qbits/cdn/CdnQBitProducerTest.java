@@ -68,6 +68,18 @@ class CdnQBitProducerTest
       assertThat(instance.getApp("cdnAdmin").getSections()).extracting(section -> section.getLabel())
          .containsExactly("Connection", "Settings", "Activity", "Performance");
       assertThat(instance.getRecordChangeListeners()).isNotEmpty();
+      assertThat(CdnTables.ALL).extracting(table -> instance.getTable(table).getLabel())
+         .containsExactly("Providers", "Hostnames", "Cache Policies", "Table Tag Rules", "Purge Requests", "Revalidation Hooks", "Edge Stats", "Origin Checks",
+            "Drift Findings");
+      for(String table : CdnTables.ALL)
+      {
+         assertThat(instance.getTable(table).getSections()).as(table + " sections").hasSizeGreaterThanOrEqualTo(3)
+            .extracting(section -> section.getName()).doesNotContain("identity", "otherFields").contains("dates");
+         assertThat(instance.getTable(table).getSections().stream().flatMap(section -> section.getFieldNames().stream()).toList())
+            .as(table + " puts every field in a real section").containsAll(instance.getTable(table).getFields().keySet());
+      }
+      assertThat(instance.getProcess(CdnProcesses.RETRY_PURGE).getLabel()).isEqualTo("Retry purge");
+      assertThat(instance.getProcess(CdnProcesses.PURGE_HOSTNAME).getLabel()).isEqualTo("Purge everything");
       new QInstanceValidator().validate(instance);
 
       QInstance customized = new QInstance();
@@ -75,7 +87,7 @@ class CdnQBitProducerTest
          .withBackendType(com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryBackendModule.class));
       new CdnQBitProducer().withQBitConfig(new CdnQBitConfig().withBackendName("memory")
          .withTableMetaDataCustomizer((qInstance, table) -> table.withLabel("Custom " + table.getLabel()))).produce(customized);
-      assertThat(customized.getTable(CdnTables.PROVIDER).getLabel()).isEqualTo("Custom CDN Provider");
+      assertThat(customized.getTable(CdnTables.PROVIDER).getLabel()).isEqualTo("Custom Providers");
       assertThat(new CdnQBitConfig().getAppPath()).isEqualTo("/cdnAdmin");
       assertThat(new CdnQBitConfig().withAppPath("/Website/cdnAdmin").getAppPath()).isEqualTo("/Website/cdnAdmin");
       assertThat(new CdnQBitConfig().getTablePathPrefix()).isEqualTo("/cdnAdmin");

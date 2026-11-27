@@ -61,6 +61,8 @@ class CdnHomeTest
       assertThat(html).contains("No CDN provider configured: purges are recorded only.").contains("No edge statistics yet.").contains("No purges recorded yet.")
          .contains("No path-billed provider connected yet.").contains("No origin check yet.").contains("Nothing to compare yet.")
          .contains("minmax(min(100%,22rem),1fr)");
+      assertThat(html).as("home links are styled so they do not read as plain text").contains("text-decoration:underline")
+         .doesNotContain("<a href=\"/cdnAdmin/cdn_provider\">", "<a href=\"/cdnAdmin/cdn_purge_request\">");
    }
 
 
