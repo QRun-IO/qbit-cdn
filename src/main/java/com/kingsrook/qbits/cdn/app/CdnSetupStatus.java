@@ -114,13 +114,13 @@ public final class CdnSetupStatus
       else if(real.isEmpty())
       {
          items.add(new Item("Providers", CdnTables.PROVIDER, State.DEFAULT, "Only No CDN: purges are recorded and nothing is sent.",
-            "Add your CDN with New (type, distribution id, and the environment variable that holds its key), then Test Connection."));
+            "Add your CDN with New (type, distribution id, and the environment variable that holds its key), then Test connection."));
       }
       else
       {
          boolean failing = real.stream().anyMatch(p -> "FAILED".equals(p.getValueString("lastHealthStatus")));
          items.add(failing
-            ? new Item("Providers", CdnTables.PROVIDER, State.TODO, "A provider's last connection test failed.", "Check its key variable and run Test Connection.")
+            ? new Item("Providers", CdnTables.PROVIDER, State.TODO, "A provider's last connection test failed.", "Check its key variable and run Test connection.")
             : new Item("Providers", CdnTables.PROVIDER, State.OK, real.size() + " CDN provider" + (real.size() == 1 ? "" : "s") + " turned on.", null));
       }
 

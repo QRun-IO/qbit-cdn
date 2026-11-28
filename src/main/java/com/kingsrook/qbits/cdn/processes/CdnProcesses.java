@@ -93,12 +93,12 @@ public final class CdnProcesses
       List<QProcessMetaData> processes = new ArrayList<>();
       for(String table : config.getPurgeableTables())
       {
-         processes.add(permission(etl(PURGE_PREFIX + table, "Purge From CDN", table, PurgeRecordsTransform.class, PurgeRecordsLoad.class,
+         processes.add(permission(etl(PURGE_PREFIX + table, "Purge from CDN", table, PurgeRecordsTransform.class, PurgeRecordsLoad.class,
             "This is a preview of the records whose pages and API reads will be purged from the CDN."), CdnPermissions.PURGE));
       }
-      processes.add(permission(etl(RETRY_PURGE, "Retry Purge", CdnTables.PURGE_REQUEST, RetryTransform.class, RetryLoad.class,
+      processes.add(permission(etl(RETRY_PURGE, "Retry purge", CdnTables.PURGE_REQUEST, RetryTransform.class, RetryLoad.class,
          "This is a preview of the purge requests that will be sent again."), CdnPermissions.PURGE));
-      processes.add(permission(etl(PURGE_HOSTNAME, "Purge Everything", CdnTables.HOSTNAME, PurgeHostnameTransform.class, PurgeHostnameLoad.class,
+      processes.add(permission(etl(PURGE_HOSTNAME, "Purge everything", CdnTables.HOSTNAME, PurgeHostnameTransform.class, PurgeHostnameLoad.class,
          "This is a preview of the hostnames whose CDN distribution will be purged completely."), CdnPermissions.PURGE_ALL));
 
       QProcessMetaData dispatch = new QProcessMetaData()

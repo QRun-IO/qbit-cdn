@@ -30,7 +30,9 @@ import com.kingsrook.qqq.backend.core.model.metadata.permissions.PermissionLevel
 import com.kingsrook.qqq.backend.core.model.metadata.permissions.QPermissionRules;
 import com.kingsrook.qqq.backend.core.model.metadata.possiblevalues.PossibleValueEnum;
 import com.kingsrook.qqq.backend.core.model.metadata.possiblevalues.QPossibleValueSource;
+import com.kingsrook.qqq.backend.core.model.metadata.tables.QFieldSection;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
+import com.kingsrook.qqq.backend.core.model.metadata.tables.Tier;
 
 
 /*******************************************************************************
@@ -172,7 +174,7 @@ public final class CdnTables
     *******************************************************************************/
    private static QTableMetaData base(CdnQBitConfig config, String name, String label, String icon)
    {
-      return (new QTableMetaData()
+      QTableMetaData table = new QTableMetaData()
          .withName(name)
          .withLabel(label)
          .withIcon(new QIcon(icon))
@@ -181,7 +183,83 @@ public final class CdnTables
          .withPermissionRules(permissionRules())
          .withField(new QFieldMetaData("id", QFieldType.INTEGER).withIsEditable(false))
          .withField(new QFieldMetaData("createDate", QFieldType.DATE_TIME).withIsEditable(false))
-         .withField(new QFieldMetaData("modifyDate", QFieldType.DATE_TIME).withIsEditable(false)));
+         .withField(new QFieldMetaData("modifyDate", QFieldType.DATE_TIME).withIsEditable(false));
+      for(QFieldSection section : sectionsOf(name))
+      {
+         table.addSection(section);
+      }
+      return (table);
+   }
+
+
+
+   /*******************************************************************************
+    ** A record section.
+    *******************************************************************************/
+   private static QFieldSection section(String name, String label, String icon, Tier tier, String... fieldNames)
+   {
+      return (new QFieldSection(name, label, new QIcon(icon), tier, List.of(fieldNames)));
+   }
+
+
+
+   /*******************************************************************************
+    ** The record sections of a table: what it is, how it is set up or behaves,
+    ** and its dates, in place of QQQ's generic "Identity / Other Fields".
+    *******************************************************************************/
+   static List<QFieldSection> sectionsOf(String table)
+   {
+      QFieldSection dates = section("dates", "Dates", "calendar_month", Tier.T3, "createDate", "modifyDate");
+      return (switch(table)
+      {
+         case PROVIDER -> List.of(
+            section("provider", "Provider", "cloud", Tier.T1, "id", "name", "providerType", "enabled"),
+            section("connection", "Connection", "link", Tier.T2, "accountRef", "zoneOrDistributionId", "secretRef", "dnsTarget", "originHost", "settingsJson"),
+            section("health", "Health", "monitor_heart", Tier.T2, "lastHealthStatus", "lastHealthMessage", "lastHealthCheckDate", "lastSuccessfulTestDate",
+               "maskedKeyId", "credentialRotatedDate"),
+            dates);
+         case HOSTNAME -> List.of(
+            section("hostname", "Hostname", "dns", Tier.T1, "id", "hostname", "cdnProviderId", "stage"),
+            section("behavior", "Behavior", "tune", Tier.T2, "hostnameRole", "purgeEnabled", "notes"),
+            dates);
+         case CACHE_POLICY -> List.of(
+            section("policy", "Policy", "policy", Tier.T1, "id", "name", "policyClass", "enabled", "priority"),
+            section("match", "Match", "filter_alt", Tier.T2, "cdnHostnameId", "matchType", "matchValue"),
+            section("headers", "Cache headers", "http", Tier.T2, "browserMaxAge", "edgeMaxAge", "staleWhileRevalidate", "staleIfError", "immutable", "noStore"),
+            section("source", "Source", "info", Tier.T3, "seeded"),
+            dates);
+         case TABLE_TAG_RULE -> List.of(
+            section("rule", "Rule", "sell", Tier.T1, "id", "tableName", "enabled"),
+            section("effects", "What a change purges", "cleaning_services", Tier.T2, "tagTemplates", "invalidationPaths"),
+            section("filters", "When it applies", "filter_alt", Tier.T2, "onlyWhenFieldsChange", "publishedField"),
+            dates);
+         case PURGE_REQUEST -> List.of(
+            section("purge", "Purge", "cleaning_services", Tier.T1, "id", "cdnProviderId", "kind", "status", "source"),
+            section("targets", "What was purged", "route", Tier.T2, "tags", "paths", "includeHubs", "billablePaths"),
+            section("origin", "Where it came from", "input", Tier.T2, "sourceTable", "sourceRecordId", "requestedBy", "mergedIntoId"),
+            section("delivery", "Delivery", "send", Tier.T2, "attempts", "nextAttemptDate", "providerRequestId", "errorMessage", "sentDate", "completedDate"),
+            dates);
+         case REVALIDATION_HOOK -> List.of(
+            section("hook", "Hook", "sync", Tier.T1, "id", "name", "url", "enabled"),
+            section("security", "Security", "lock", Tier.T2, "secretRef", "signatureFormat", "allowPlainHttp", "internalAllowlist"),
+            section("delivery", "Delivery", "send", Tier.T2, "fanOutDns", "timeoutMs"),
+            dates);
+         case EDGE_STAT_DAILY -> List.of(
+            section("stat", "Day", "insights", Tier.T1, "id", "cdnProviderId", "scope", "statDate"),
+            section("traffic", "Traffic", "swap_vert", Tier.T2, "requests", "bytesDownloaded", "cacheHitRate"),
+            section("errors", "Errors", "error", Tier.T2, "error4xxRate", "error5xxRate"),
+            section("import", "Import", "download", Tier.T3, "importedDate"),
+            dates);
+         case ORIGIN_CHECK -> List.of(
+            section("check", "Check", "fact_check", Tier.T1, "id", "scope", "checkDate"),
+            section("results", "Results", "rule", Tier.T2, "objectsChecked", "correct", "missingOrWrong", "unreadable"),
+            dates);
+         case DRIFT_FINDING -> List.of(
+            section("finding", "Finding", "compare_arrows", Tier.T1, "id", "cdnProviderId", "area", "severity", "checkedDate", "resolvedDate"),
+            section("comparison", "Expected and actual", "difference", Tier.T2, "expected", "actual"),
+            dates);
+         default -> List.of();
+      });
    }
 
 
@@ -201,7 +279,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData provider(CdnQBitConfig config)
    {
-      return (base(config, PROVIDER, "CDN Provider", "cloud")
+      return (base(config, PROVIDER, "Providers", "cloud")
          .withRecordLabelFormatAndFields("%s", "name")
          .withField(new QFieldMetaData("name", QFieldType.STRING).withIsRequired(true).withMaxLength(100))
          .withField(new QFieldMetaData("providerType", QFieldType.STRING).withIsRequired(true).withPossibleValueSourceName(PVS_PROVIDER_TYPE))
@@ -227,7 +305,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData hostname(CdnQBitConfig config)
    {
-      return (base(config, HOSTNAME, "CDN Hostname", "dns")
+      return (base(config, HOSTNAME, "Hostnames", "dns")
          .withRecordLabelFormatAndFields("%s", "hostname")
          .withField(new QFieldMetaData("hostname", QFieldType.STRING).withIsRequired(true).withMaxLength(255))
          .withField(new QFieldMetaData("cdnProviderId", QFieldType.INTEGER).withIsRequired(true).withPossibleValueSourceName(PROVIDER))
@@ -245,7 +323,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData cachePolicy(CdnQBitConfig config)
    {
-      return (base(config, CACHE_POLICY, "CDN Cache Policy", "policy")
+      return (base(config, CACHE_POLICY, "Cache Policies", "policy")
          .withRecordLabelFormatAndFields("%s", "name")
          .withField(new QFieldMetaData("name", QFieldType.STRING).withIsRequired(true).withMaxLength(100))
          .withField(new QFieldMetaData("cdnHostnameId", QFieldType.INTEGER).withPossibleValueSourceName(HOSTNAME))
@@ -270,7 +348,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData tableTagRule(CdnQBitConfig config)
    {
-      return (base(config, TABLE_TAG_RULE, "CDN Table Tag Rule", "sell")
+      return (base(config, TABLE_TAG_RULE, "Table Tag Rules", "sell")
          .withRecordLabelFormatAndFields("%s", "tableName")
          .withField(new QFieldMetaData("tableName", QFieldType.STRING).withIsRequired(true).withMaxLength(100))
          .withField(new QFieldMetaData("tagTemplates", QFieldType.TEXT))
@@ -288,7 +366,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData purgeRequest(CdnQBitConfig config)
    {
-      return (base(config, PURGE_REQUEST, "CDN Purge Request", "cleaning_services")
+      return (base(config, PURGE_REQUEST, "Purge Requests", "cleaning_services")
          .withRecordLabelFormatAndFields("Purge %s", "id")
          .withField(ro("cdnProviderId", QFieldType.INTEGER).withPossibleValueSourceName(PROVIDER))
          .withField(ro("kind", QFieldType.STRING))
@@ -317,7 +395,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData revalidationHook(CdnQBitConfig config)
    {
-      return (base(config, REVALIDATION_HOOK, "CDN Revalidation Hook", "sync")
+      return (base(config, REVALIDATION_HOOK, "Revalidation Hooks", "sync")
          .withRecordLabelFormatAndFields("%s", "name")
          .withField(new QFieldMetaData("name", QFieldType.STRING).withIsRequired(true).withMaxLength(100))
          .withField(new QFieldMetaData("url", QFieldType.STRING).withIsRequired(true).withMaxLength(500))
@@ -337,7 +415,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData edgeStatDaily(CdnQBitConfig config)
    {
-      return (base(config, EDGE_STAT_DAILY, "CDN Edge Stat", "insights")
+      return (base(config, EDGE_STAT_DAILY, "Edge Stats", "insights")
          .withRecordLabelFormatAndFields("%s", "statDate")
          .withField(ro("cdnProviderId", QFieldType.INTEGER).withPossibleValueSourceName(PROVIDER))
          .withField(ro("scope", QFieldType.STRING))
@@ -357,7 +435,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData originCheck(CdnQBitConfig config)
    {
-      return (base(config, ORIGIN_CHECK, "CDN Origin Check", "fact_check")
+      return (base(config, ORIGIN_CHECK, "Origin Checks", "fact_check")
          .withRecordLabelFormatAndFields("%s", "scope")
          .withField(ro("checkDate", QFieldType.DATE_TIME))
          .withField(ro("scope", QFieldType.STRING))
@@ -374,7 +452,7 @@ public final class CdnTables
     *******************************************************************************/
    static QTableMetaData driftFinding(CdnQBitConfig config)
    {
-      return (base(config, DRIFT_FINDING, "CDN Drift Finding", "compare_arrows")
+      return (base(config, DRIFT_FINDING, "Drift Findings", "compare_arrows")
          .withRecordLabelFormatAndFields("%s", "area")
          .withField(ro("cdnProviderId", QFieldType.INTEGER).withPossibleValueSourceName(PROVIDER))
          .withField(ro("checkedDate", QFieldType.DATE_TIME))
