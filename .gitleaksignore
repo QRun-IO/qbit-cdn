@@ -1,0 +1,5 @@
+# Reviewed historical Gitleaks matches. Each entry is limited to one commit, path, rule and line.
+# Recheck against source before changing an entry. Keep new occurrences visible.
+
+# The CDN health check uses a test resolver and the same shared sentinel as four other health suites.
+8bb2c4eb4fa2197a5187f79d28137ba8e6c8457f:src/test/java/com/kingsrook/qbits/cdn/health/CdnProviderHealthChecksTest.java:generic-api-key:69

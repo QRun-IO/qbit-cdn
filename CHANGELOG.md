@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## [0.2.0-RC.1] - Local candidate
+
+Use QQQ 4.3, the shared Checkstyle rules and a verify-only workflow. Keep the filtered CDN help and version properties alongside the packaged license and notice.
+
 ## [0.1.1] - Unreleased
 
 ### Added

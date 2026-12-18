@@ -1,5 +1,7 @@
 # qbit-cdn
 
+> Local QQQ 4.3 candidate `0.2.0-RC.1` uses Java 21, QBit parent `3.0.0-RC.1` and QQQ `4.3.0-RC.1`. Stage these artifacts locally before building. The pinned Gitea workflow runs verification with publication disabled.
+
 QQQ qbit that puts any CDN in front of a QQQ application: portable cache
 headers, change-driven invalidation, edge statistics and an Admin -> CDN app.
 Design: QRun-IO/qqq `docs/specs/2026-10-12-qbit-cdn-design.md`.
@@ -92,8 +94,7 @@ variable named by the provider setting `expectedConfigEnv`).
 
 ## Revalidation hooks
 
-Requires QQQ **4.1.0-RC.8** (the default `qqq-snapshot` profile imports the released BOM;
-its historical property name does not select a core SNAPSHOT).
+The shared parent supplies the QQQ 4.3 BOM.
 
 New `cdn_revalidation_hook` rows default `signatureFormat` to `STANDARD_WEBHOOKS`;
 existing rows with a null format keep the `LEGACY` signature. Signed requests use core `WebhookSigner` and
@@ -123,10 +124,8 @@ KoF22 receiver and exact changes required.
 ## In-app help
 
 The qbit registers [help/qbit-cdn.yaml](src/main/resources/help/qbit-cdn.yaml)
-as a `QBIT` bundle, versioned with the current POM version (`0.1.0-SNAPSHOT`).
-QQQ 4.1.0-RC.7 syncs it at startup when the host installs the help tables;
-registration is harmless without them. Keep the literal bundle version in step
-with the POM when releasing.
+as a `QBIT` bundle, versioned with the current POM version (`0.2.0-RC.1`).
+QQQ syncs it at startup when the host installs the help tables. Maven supplies the bundle version from the POM.
 
 Hosts can register their own YAML with `layer: HOST` using
 `HelpBundles.register(qInstance, "help/my-host.yaml")`. Entries with the same
@@ -163,3 +162,12 @@ activity labels recorded-only requests when disconnected.
 
 Run **Check Origin Headers** on a hostname to populate origin-check results.
 When a scheduler is configured, a nightly job also checks hostnames that are not Off.
+
+## Build, install and use the QQQ 4.3 candidate
+
+Use Java 21. Make sure Maven can resolve QQQ 4.3.0-RC.1, qbit-build-parent 3.0.0-RC.1 and any required sibling QBits.
+Run `bash ./mvnw -B install` from the repository root to test and install the candidate locally.
+Add `com.kingsrook.qbits:qbit-cdn:0.2.0-RC.1` to a test application. The entry point is `com.kingsrook.qbits.cdn.CdnQBitProducer`.
+
+The release target is the Product tier of KofTwentyTwo standards 1.2.1. Certification is pending.
+See [contribution guidelines](CONTRIBUTING.md) and [security reporting and support](SECURITY.md).
