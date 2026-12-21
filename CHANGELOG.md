@@ -2,7 +2,13 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog; versions follow semantic versioning.
 
-## [0.1.1] - Unreleased
+## [0.2.0]
+
+Use QQQ 4.3.1, QBit build parent 3.0.0 and the shared Checkstyle rules. Keep the filtered CDN help and version properties alongside the packaged license and notice.
+
+### Release verification
+
+The [EX-0023 exception](https://git.kof22.com/KofTwentyTwo/standards/src/branch/main/exceptions/register.md#ex-0023) covers this version only. The Gitea release includes SHA256SUMS and a CycloneDX 1.6 inventory. The protected signing service was unavailable, so there are no signed provenance or inventory attestations. Verify the signed tag and compare the Maven downloads with the independent rebuild.
 
 ### Added
 - Central `cdn.provider.<id>` dependency health checks for enabled providers, every 900 seconds with a 20000 ms timeout, reusing the existing connection test with bounded, non-secret results.

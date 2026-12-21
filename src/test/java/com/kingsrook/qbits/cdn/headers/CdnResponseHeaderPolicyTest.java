@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  *******************************************************************************/
 class CdnResponseHeaderPolicyTest
 {
+   /***************************************************************************
+    ** Build an API request with both record and site cache tags.
+    ***************************************************************************/
    private static CdnResponseHeaderPolicy.Request request(String host, String path, boolean authenticated)
    {
       return (new CdnResponseHeaderPolicy.Request(host, path, "API_LEAF", "post", authenticated, false, List.of("post:1"), List.of("site:1")));

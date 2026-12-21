@@ -34,13 +34,8 @@ This file provides guidance to Codex when working with code in this repository.
 
 ## Dependencies
 
-- Java 21.
-- Parent `com.kingsrook:qbit-build-parent:2.0.0` (qqq 4.0.0). The default-active `qqq-snapshot` profile imports `qqq-bom-pom:4.1.0-RC.5` ahead of it, as in qbit-quick-search (ADR-0007). Remove that activation when the parent moves to 4.1.
-- Tests: see pom.xml.
+Use Java 21, QBit build parent 3.0.0 and QQQ 4.3.1. Configure the QRun-IO Maven registry for dependencies and plugins. The parent supplies the QQQ BOM, Checkstyle and architecture tests.
 
 ## Release
 
-- CircleCI qqq-orb 0.6.8.
-- `develop` publishes SNAPSHOTs.
-- A `release/*` branch publishes RCs (the orb bumps the version).
-- A `v*` tag publishes the release.
+Gitea branch builds verify only. The protected `v0.2.0` workflow creates a draft for separate signing and publication.
