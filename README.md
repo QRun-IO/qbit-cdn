@@ -2,6 +2,8 @@
 
 Version `0.2.0` uses Java 21, QBit parent `3.0.0` and QQQ `4.3.1`. Configure the [QRun-IO Maven registry](https://git.kof22.com/api/packages/QRun-IO/maven) for both dependencies and plugins so Checkstyle can resolve guardrails.
 
+If your application does not inherit the QBit parent, import `com.kingsrook.qqq:qqq-bom-pom:4.3.1` in Maven dependency management as shown in the [standalone application](.gitea/cdn-consumer/pom.xml). This keeps the Netty and Jackson versions aligned with the tested QQQ build.
+
 QQQ qbit that puts any CDN in front of a QQQ application: portable cache
 headers, change-driven invalidation, edge statistics and an Admin -> CDN app.
 Design: QRun-IO/qqq `docs/specs/2026-10-12-qbit-cdn-design.md`.

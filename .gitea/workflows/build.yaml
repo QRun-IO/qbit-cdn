@@ -17,11 +17,16 @@ jobs:
     uses: self:KofTwentyTwo/ci-workflows/.gitea/workflows/security.yaml@d9e39d9daf6152540b8a0132f08dc17b38b232cf
     with:
       sbom: true
-      # Resolving the Maven graph executes project code. Keep PR scans static.
+      # Maven executes project code. Accept only the maintainer's same-repository release PR.
       qrun-maven-reactor: >-
-        ${{ github.event_name == 'push' && github.repository == 'QRun-IO/qbit-cdn' &&
-        (github.ref == 'refs/heads/feature/qqq-4.3.1-gc' || github.ref == 'refs/heads/feature/qqq-4.3.1-publish' || github.ref == 'refs/heads/main' ||
-        github.ref == 'refs/heads/develop' || github.ref == 'refs/tags/v0.2.0') }}
+        ${{ github.repository == 'QRun-IO/qbit-cdn' && (
+        (github.event_name == 'push' &&
+        (github.ref == 'refs/heads/feature/qqq-4.3.1-gc' || github.ref == 'refs/heads/feature/qqq-4.3.1-publish' ||
+        github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' || github.ref == 'refs/tags/v0.2.0')) ||
+        (github.event_name == 'schedule' && github.ref == 'refs/heads/develop') ||
+        (github.event_name == 'pull_request' && github.actor == 'james.maes' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.head.ref == 'feature/qqq-4.3.1-publish' && github.event.pull_request.base.ref == 'develop')) }}
 
   security-codeql:
     runs-on: container-build
