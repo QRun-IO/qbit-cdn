@@ -1,0 +1,8 @@
+# Resolve QRun POMs from Gitea before consulting the build mirror for third-party dependencies.
+scan:
+  maven:
+    mirrors:
+      - source: https://repo.maven.apache.org/maven2/
+        targets:
+          - https://git.kof22.com/api/packages/QRun-IO/maven/
+          - https://maven.kof22.com/maven2/
